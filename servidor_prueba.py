@@ -14,14 +14,17 @@ def obtener_total_supermercado(pareja):
     return pareja[1]
 
 while True:
-    connectionSocket, addr = serverSocket.accept()
+    connectionSocket, direccion = serverSocket.accept()
     message = connectionSocket.recv(1024).decode()
 
-    # Leemos el CSV y guardamos las filas en una lista (saltando la cabecera)
     archivo = open('historico_cesta_unificado.csv', 'r', encoding='utf-8')
     lector = csv.reader(archivo)
+
+    #IA Comandos next y list para organizar la cabecera y las filas del csv
     cabecera = next(lector)
     filas = list(lector)
+    #FIN IA
+
     archivo.close()
 
     respuesta = ""
@@ -36,10 +39,11 @@ while True:
                 totales[supermercado] = 0.0
             totales[supermercado] += precio
 
-        # Ordenamos los supermercados de más barato a más caro
+        #IA (Ordenamos los supermercados de más barato a más caro)
         ordenados = sorted(totales.items(), key=obtener_total_supermercado)
         mas_barato_nombre, mas_barato_precio = ordenados[0]
-
+        #FIN IA
+        
         respuesta = f"Supermercado más barato: {mas_barato_nombre.upper()} ({mas_barato_precio:.2f} €)\n\n"
         respuesta += "Comparativa total de la cesta:\n"
         for sup, total in ordenados:
@@ -61,7 +65,6 @@ while True:
                 encontrados.append(fila)
 
         if len(encontrados) > 0:
-            # Ordenamos por precio unitario (fila[4]) de menor a mayor
             encontrados.sort(key=obtener_precio_unitario)
             respuesta = f"Resultados para '{busqueda}' (ordenados por precio unitario):\n"
             for fila in encontrados:
@@ -97,6 +100,5 @@ while True:
     else:
         respuesta = "Petición no válida."
 
-    # Enviamos la respuesta completa (usamos un tamaño grande en el cliente para que quepa todo)
     connectionSocket.send(respuesta.encode('utf-8'))
     connectionSocket.close()

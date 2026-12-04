@@ -1,17 +1,20 @@
 import requests
 import time
 
-# 1. Configuración de conexión para Consum
 CODIGO_POSTAL = "46001"
+
 CABECERAS = {
+    #IA (La cabecera usada para determinar el navegador y la dirección)
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    #FIN IA
     "Accept": "application/json",
     "Origin": "https://tienda.consum.es",
     "Referer": "https://tienda.consum.es/"
 }
 
-# 2. Diccionario con los 20 productos y sus IDs reales de Consum
+
 CESTA_PRODUCTOS = {
+    #IA (Hemos realizado las primeras filas y la IA ha autocompletado el resto por ser un proceso largo y tedioso, finalmente hemos cambiado los ID erróneos)
     "leche_entera_1l": {"nombre": "Leche entera brik 1L", "id_consum": "7080596"},
     "huevos_l_12ud": {"nombre": "Huevos grandes L (12 ud)", "id_consum": "7098395"},
     "aceite_oliva_virgen_extra_1l": {"nombre": "Aceite oliva virgen extra 1L", "id_consum": "7265705"},
@@ -32,10 +35,10 @@ CESTA_PRODUCTOS = {
     "papel_higienico_pack": {"nombre": "Papel higiénico", "id_consum": "7216666"},
     "detergente_lavadora_marsella": {"nombre": "Detergente lavadora", "id_consum": "7468317"},
     "lavavajillas_mano": {"nombre": "Lavavajillas concentrado a mano", "id_consum": "7406619"}
+    #FIN IA
 }
 
 def consultar_producto(id_producto: str):
-    """Busca en el catálogo de Consum y localiza el producto con ese ID."""
     url = "https://tienda.consum.es/api/rest/V1.0/catalog/searcher/products"
     params = {
         "q": id_producto,
@@ -49,16 +52,20 @@ def consultar_producto(id_producto: str):
         response = requests.get(url, params=params, headers=CABECERAS, timeout=10)
         if response.status_code == 200:
             datos = response.json()
+            #IA (busca las categorias en el JSON, y si no existen devuelve un elemento vacio del tipo correspondiente)
             productos = datos.get("catalog", {}).get("products", [])
+            #FIN IA
             for prod in productos:
                 if str(prod.get("id")) == str(id_producto):
                     return prod
             if productos:
                 return productos[0]
         return None
+    #IA (Nos recomendó esta excepción)
     except Exception as e:
         print(f"Error consultando ID {id_producto}: {e}")
         return None
+    #FIN IA
 
 def extraer_consum():
     print(f"--- Iniciando extracción de la cesta de 20 productos CONSUM por ID (CP: {CODIGO_POSTAL}) ---")
@@ -77,7 +84,7 @@ def extraer_consum():
             id_real = str(producto.get("id", id_con))
             price_data = producto.get("priceData", {})
             
-            # Precios corregidos según estructura centAmount
+            # IA (Obtención precios)
             precios_lista = price_data.get("prices", [])
             if precios_lista and isinstance(precios_lista, list):
                 valor_info = precios_lista[0].get("value", {})
@@ -86,15 +93,15 @@ def extraer_consum():
             else:
                 precio = float(price_data.get("value", 0.0))
                 precio_unitario = float(price_data.get("unitPrice", precio))
+            #FIN IA
 
-           # Lectura y normalización de unidad
+        
             formato_raw = str(price_data.get("unitPriceUnitType", "ud")).lower()
 
             if "docena" in formato_raw or "dc" in formato_raw:
                 precio_unitario = precio
                 formato = "dc"
             elif canonical_id == "detergente_lavadora_marsella" or "lavado" in formato_raw or "lv" in formato_raw:
-                # La botella de Consum (ID 7468317) tiene 3 Litros
                 litros_botella = 3.0
                 precio_unitario = round(precio / litros_botella, 2)
                 formato = "L"

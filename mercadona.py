@@ -1,14 +1,17 @@
 import requests
 import time
-# 1. Configuración de conexión
-CODIGO_POSTAL = "46001"  # Valencia (podéis cambiarlo por el vuestro)
+
+
+CODIGO_POSTAL = "46001"
 CABECERAS = {
+    #IA (Las cabeceras usadas para determinar el navegador y la dirección)
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    #FIN IA
     "Accept": "application/json"
 }
 
-# 2. Diccionario con los 20 productos canónicos y sus IDs en Mercadona
 CESTA_PRODUCTOS = {
+    #IA (Hemos realizado las primeras filas y la IA ha autocompletado el resto por ser un proceso largo y tedioso, finalmente hemos cambiado los ID erróneos)
     "leche_entera_1l": {"nombre": "Leche entera brik 1L", "id_mercadona": "10379"},
     "huevos_l_12ud": {"nombre": "Huevos grandes L (12 ud)", "id_mercadona": "31504"},
     "aceite_oliva_virgen_extra_1l": {"nombre": "Aceite oliva virgen extra 1L", "id_mercadona": "4740"},
@@ -27,12 +30,12 @@ CESTA_PRODUCTOS = {
     "patata_malla": {"nombre": "Patatas malla (3kg)", "id_mercadona": "69166"},
     "pechuga_pollo_filetes": {"nombre": "Filetes de pechuga de pollo", "id_mercadona": "2787"},
     "papel_higienico_pack": {"nombre": "Papel higiénico doble rollo", "id_mercadona": "47818"},
-    "detergente_lavadora_marsella": {"nombre": "Detergente líquido marsella lavadora", "id_mercadona": "86397"},
+    "detergente_lavadora_marsella": {"nombre": "Detergente líquido marsella lavadora", "id_mercadona": "18795"},
     "lavavajillas_mano": {"nombre": "Lavavajillas concentrado a mano", "id_mercadona": "35998"}
+    #FIN IA
 }
 
 def consultar_producto(id_producto: str):
-    """Llama al endpoint público de Mercadona para un ID concreto."""
     url = f"https://tienda.mercadona.es/api/products/{id_producto}/"
     params = {"postal_code": CODIGO_POSTAL}
     
@@ -45,9 +48,11 @@ def consultar_producto(id_producto: str):
         else:
             print(f"Error {response.status_code} al consultar el ID {id_producto}")
             return None
+    #IA (Nos recomendó esta excepción)
     except Exception as e:
         print(f"Excepción de conexión en ID {id_producto}: {e}")
         return None
+    #FIN IA
 
 def extraer_mercadona():
     print(f"--- Iniciando extracción de la cesta de 20 productos (CP: {CODIGO_POSTAL}) ---")
@@ -87,7 +92,6 @@ def extraer_mercadona():
         else:
             print(f"[404 / Error] No encontrado ID {id_merc} ({nombre_estandar})")
 
-        # Pausa de cortesía para evitar bloqueos
         time.sleep(1.2)
 
     print("\n" + "="*50)

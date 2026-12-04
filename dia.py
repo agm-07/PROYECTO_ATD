@@ -4,9 +4,8 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 import re
 
-# 1. Configuración de conexión y lista de productos
-CODIGO_POSTAL = "46001"  # Valencia
 
+# --- INICIO BLOQUE GENERADO CON IA: (Estructura del diccionario de productos y términos de búsqueda) ---
 CESTA_PRODUCTOS = {
     "leche_entera_1l": {"nombre": "Leche entera brik 1L", "busqueda": "leche entera"},
     "huevos_l_12ud": {"nombre": "Huevos grandes L (12 ud)", "busqueda": "huevos grandes"},
@@ -29,15 +28,16 @@ CESTA_PRODUCTOS = {
     "detergente_lavadora_marsella": {"nombre": "Detergente líquido marsella lavadora", "busqueda": "detergente"},
     "lavavajillas_mano": {"nombre": "Lavavajillas concentrado a mano", "busqueda": "lavavajillas"}
 }
+# --- FIN BLOQUE GENERADO CON IA ---
+
 
 def extraer_dia():
-    print(f"--- Iniciando extracción de la cesta de 20 productos (CP: {CODIGO_POSTAL}) ---")
+    print(f"--- Iniciando extracción de la cesta de 20 productos ---")
     resultados = []
     total_cesta = 0.0
     total_relativo_cesta = 0.0
 
     options = Options()
-    # options.add_argument("--headless")
     driver = webdriver.Chrome(options=options)
 
     for canonical_id, info in CESTA_PRODUCTOS.items():
@@ -48,13 +48,15 @@ def extraer_dia():
         driver.get(url)
         time.sleep(2.5)
 
-        # Aceptar cookies automáticamente si aparece el aviso
+        
+        # # Aceptar el aviso de cookies si aparece
         try:
             cookie_button = driver.find_element(By.ID, "onetrust-accept-btn-handler")
             cookie_button.click()
             time.sleep(1)
         except:
             pass
+        
         
         nombres = driver.find_elements(By.CLASS_NAME, "search-product-card__product-name")
         precios = driver.find_elements(By.CLASS_NAME, "search-product-card__active-price")
@@ -68,13 +70,17 @@ def extraer_dia():
             
             precio_unitario = precio
             formato = "ud"
-            
+
+
+            # --- INICIO BLOQUE GENERADO CON IA:(Expresión regular para extraer el precio unitario y la unidad de medida)---
             if precios_unitarios:
                 p_unit_texto = precios_unitarios[0].text
+                
                 match = re.search(r'([\d,\.]+)\s*€\s*/\s*([a-zA-ZáéíóúÁÉÍÓÚ]+)', p_unit_texto)
                 if match:
                     precio_unitario = float(match.group(1).replace(",", "."))
                     formato = match.group(2).strip().lower()
+            # --- FIN BLOQUE GENERADO CON IA ---
             
             # Ajustes específicos para frutas y detergente
             # Gestión de frutas (plátano y manzana con sus pesos aproximados reales)

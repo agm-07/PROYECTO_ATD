@@ -1,8 +1,8 @@
 from socket import *
 
-# El serverName es el IP del ordenador de Andreu
-serverName = '10.236.13.162'
-serverPort = 10564
+# El serverName = '10.236.13.162' es el IP del ordenador de Andreu, para local usar '127.0.0.1'
+serverName = '10.236.13.162' # IP servidor
+serverPort = 10564 # puerto servidor
 
 while True:
     print("\n==============================================")
@@ -14,10 +14,10 @@ while True:
     print("[0] Salir")
     print("==============================================")
 
-    opcion = input("Elige una opción: ").strip()
+    opcion = input("Elige una opción: ").strip() # elige opción
 
-    if opcion == "1":
-        peticion = "1"
+    if opcion == "1": # elegida por cliente
+        peticion = "1" # enviada al servidor
     elif opcion == "2":
         peticion = "2"
     elif opcion == "3":
@@ -36,8 +36,8 @@ while True:
         continue
 
     # Conexión TCP al servidor (igual que en el ejemplo de clase)
-    clientSocket = socket(AF_INET, SOCK_STREAM)
-    clientSocket.connect((serverName, serverPort))
+    clientSocket = socket(AF_INET, SOCK_STREAM) # crea socket cliente
+    clientSocket.connect((serverName, serverPort)) # conecta con servidor
 
     # Enviamos la petición codificada en UTF-8
     clientSocket.send(peticion.encode('utf-8'))
